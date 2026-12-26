@@ -106,6 +106,22 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(["O-SYNC"], trace["deferred_ids"])
             self.assertEqual(self.review["handoff_sha256"], trace["handoff_sha256"])
 
+    def test_equivalent_project_paths_give_the_same_source_keys(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            project = root / "test project"
+            project.mkdir()
+            (project / "test.py").write_text("test", encoding="utf-8")
+            (root / "other.py").write_text("other", encoding="utf-8")
+            # Exercise two spellings of the same directory without requiring
+            # Windows short names or elevated permissions to create a link.
+            alias = project / ".." / project.name
+            expected = adapter.verifier.fingerprints(project, ["test.py"])
+            self.assertEqual({"test.py"}, set(expected))
+            self.assertEqual(expected, adapter.verifier.fingerprints(alias, ["test.py"]))
+            with self.assertRaisesRegex(ValueError, "outside selected project"):
+                adapter.verifier.fingerprints(alias, ["../other.py"])
+
     def test_selected_sources_cannot_change_before_the_native_command(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

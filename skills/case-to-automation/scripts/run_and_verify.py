@@ -29,6 +29,9 @@ def contained(root: Path, path: Path) -> Path:
 
 
 def fingerprints(project: Path, files: list[str]) -> dict[str, str]:
+    # A temp directory may use a Windows short name while resolve() expands
+    # its children. Use one canonical root for containment and relative keys.
+    project = project.resolve()
     result = {}
     for name in files:
         path = contained(project, project / name)

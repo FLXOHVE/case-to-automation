@@ -8,15 +8,17 @@
 
 ## 一条命令，复现三种容易误判的成功
 
-在仓库根目录使用 Python 3.10 或以上版本。无需第三方依赖、账号、模型或网络。
+**[下载单文件工具](https://github.com/FLXOHVE/case-to-automation/releases/download/v0.2.0/case-to-automation.pyz)** · [下载离线演示](https://github.com/FLXOHVE/case-to-automation/releases/download/v0.2.0/AI-Test-Demo.zip) · [自动化 Skill](https://github.com/FLXOHVE/case-to-automation/releases/download/v0.2.0/case-to-automation.zip) · [版本和校验和](https://github.com/FLXOHVE/case-to-automation/releases/tag/v0.2.0)
+
+只看效果，完整解压演示包后双击 `AI-Test-Demo/index.html`。要自己跑，在下载单文件工具的目录下使用 Python 3.10 或以上版本，无需第三方依赖、账号、模型或网络。
 
 演示页里的判定可以点击。接入自己的项目后，每次运行都会在输出目录生成 `verification.html` 和 `verification.json`。前者列出缺失、多跑或跳过的测试，后者供 CI 读取。
 
 ```sh
-python tools/demo.py --output demo-output
+python case-to-automation.pyz demo
 ```
 
-**只想带一个文件？** 运行 `python tools/build_cli.py`，把生成的 `dist/case-to-automation.pyz` 复制到一个新目录。在那里执行 `python case-to-automation.pyz demo` 即可。用同一个文件的 `verify`、`prepare`、`run` 子命令能接入自己的项目。
+**使用源码时**，在仓库根目录执行 `python tools/demo.py --output demo-output`，或用 `python tools/build_cli.py` 构建单文件工具。用 `verify`、`prepare`、`run` 子命令能接入自己的项目。
 
 **已有上千条测试？** 用 `python case-to-automation.pyz inventory --from-junit prior-reports --output selection.json` 从上次干净的 XML 生成清单草稿。核对遗漏、改名和重复项后，把 `reviewed` 改为 `true`。下次独立执行时用 `--expected-file selection.json` 校验。草稿不能自己证明本次测试覆盖完整。
 

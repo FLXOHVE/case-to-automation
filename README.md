@@ -8,15 +8,17 @@ Run your existing test framework, compare the JUnit XML with an explicit list of
 
 ## See three misleading green exits
 
-Run this in a checkout. The example needs no installation, model, account or network.
+**[Download the CLI](https://github.com/FLXOHVE/case-to-automation/releases/download/v0.2.0/case-to-automation.pyz)** · [Offline HTML demo](https://github.com/FLXOHVE/case-to-automation/releases/download/v0.2.0/AI-Test-Demo.zip) · [Agent skill](https://github.com/FLXOHVE/case-to-automation/releases/download/v0.2.0/case-to-automation.zip) · [Checksums](https://github.com/FLXOHVE/case-to-automation/releases/tag/v0.2.0)
+
+Run this from the folder containing the downloaded file with Python 3.10 or newer. The example needs no installation, model, account or network.
 
 ```sh
-python tools/demo.py --output demo-output
+python case-to-automation.pyz demo
 ```
 
 Open **`demo-output/report.html`**. Click any verdict to see the single-run report, or open **Trace**, **XML** or **Log** to inspect the evidence. The demo itself succeeds only when all six decisions match expectations.
 
-**Prefer a single file?** Build with `python tools/build_cli.py` or use the CLI artifact from a matching [CI run](https://github.com/FLXOHVE/case-to-automation/actions). Copy `case-to-automation.pyz` into a fresh folder and run `python case-to-automation.pyz demo` there. The same file supports `verify`, `prepare` and `run`.
+**Working from source?** Run `python tools/demo.py --output demo-output` in a fresh checkout, or use `python tools/build_cli.py` to build the CLI. For a preview without Python, unzip the HTML demo and open `AI-Test-Demo/index.html`.
 
 ![Local report showing a passing run, two real assertion failures and three rejected runs with exit code zero](docs/report.png)
 
@@ -26,10 +28,10 @@ The example runs prewritten [unittest cases](examples/task_list/run_tests.py) ag
 
 **Can a run with exactly one passing test still be wrong?** [Try the real pytest example](examples/pytest_cart/README.md). The requested test checks free shipping at 50. The selected test checks a subtotal of 49. Both the count and exit code look correct. The IDs reveal the mix-up.
 
-For example, for a pytest suite that already runs locally, replace the file, test name and exact JUnit ID with yours.
+For a pytest suite that already runs locally, put the CLI in the project root or use its full path. Replace the file, test name and exact JUnit ID with yours.
 
 ```sh
-python skills/case-to-automation/scripts/run_and_verify.py --project . --output evidence/run-1 --source tests/test_cart.py --expected-count 1 --expected-test tests.test_cart::test_total -- "{python}" -m pytest tests/test_cart.py::test_total "--junitxml={junit}"
+python case-to-automation.pyz verify --project . --output evidence/run-1 --source tests/test_cart.py --expected-count 1 --expected-test tests.test_cart::test_total -- "{python}" -m pytest tests/test_cart.py::test_total "--junitxml={junit}"
 ```
 
 Use a fresh output path for each run. A successful verification requires the expected IDs and occurrences, a successful native exit, fresh reports, no skips or errors, consistent declared totals and unchanged selected source files. Open `verification.html` for the decision and affected IDs. Use `verification.json` for the full machine-readable record.

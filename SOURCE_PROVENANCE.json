@@ -69,7 +69,7 @@
       "destination": "skills/case-to-automation/scripts/run_and_verify.py",
       "modified": true,
       "original_sha256": "ce28ff578bb2f31bbb87779f76a056ece40112be910c5ae5a33407300bc5f1a0",
-      "current_sha256": "9c2e1c5f8ec0fcc873904e1687334313d901f36a92de374a795b723479c0c6d3",
+      "current_sha256": "0aeaafa5231ede6a75302cbeef76b220d663ce5fd729df9377488b225ff530d3",
       "changes": [
         "Check suite counts and per-test evidence, connect a reviewed draft to native tests and document framework state checks."
       ]
@@ -125,8 +125,8 @@
     ".github/workflows/ci.yml": "592b72301dbaf11daa88b59a8ff7ee1d7a2492fa02ccd555a6d12dd80ac425c5",
     ".gitignore": "6e89ff429edeece5515e7bb40828f2e79a6c4d207a0d9e9f08920a6a5aa13975",
     "LICENSE": "b4870729ed3fcd5f58b512800d0831f780cc6db98cda17a356e5d1c9f2401ab3",
-    "README.md": "6f4a03be31956b8ae8113afc7ddd168f3c661f6d3f9ecfd1f1a44d24631dc05b",
-    "README.zh-CN.md": "59619c2f42efd88ab17433f0db8828f06690e3dab2fbc7ed6204129784e536cb",
+    "README.md": "abd1322d60c6237d3d5d7b322bec9c2fb0b0d5739e0f89ea1fb417aaf72d62f2",
+    "README.zh-CN.md": "86174fa3d5573319143c0701116881a69bfd66f5eb52b4842cbd8a69d58a6334",
     "docs/pytest-selection.png": "b06a68e38090a5ec673060522d3a4f634c70c590847862cce3617364ea41a828",
     "docs/quickstart.md": "10c17fb3a57598d2729d82f46d3cd005269fea39455feb0b69705d843a58b364",
     "docs/report.png": "8ede4a3e01839ee7cf035aec9caf7649bfa2f18fc4fc84d521a3119e1fec1fcc",
@@ -144,7 +144,7 @@
     "skills/case-to-automation/scripts/draft_selection.py": "900f7ce48944a3fb57cf805119db8184523fff087d87177cf497b3b044586409",
     "skills/case-to-automation/scripts/run_handoff.py": "4c7402fe886f157d143d5d1b42cd04f6545be8c19bb81d8fb9ef005447f7e517",
     "tests/test_cli.py": "6b2a4907f7f05e4a09f26fb67e8ddb2666342987bd179dc509b71fc62d95ec33",
-    "tests/test_handoff.py": "297d2b0923468df178af23f1faf7fa3b779ab081d30b40485b4c5309a4399be1",
+    "tests/test_handoff.py": "3e0819896413eba0095e43983b4fc79e2f75d28240ea6d448c9d4faa735144d2",
     "tests/test_helpers.py": "0e034bd4e16a417d7faef04429e03e3a27595cd45df1143ac40c4c24b9fa1878",
     "tests/test_suites.py": "efccb471d2f9af66a8ed8f0ee0bd5d4355dab26cc1c536f48053eab414fa3047",
     "tools/build_cli.py": "d883d06a350af3eac0feb6d0263bac165d271efacdf775d85abf27268125f130",

@@ -1,0 +1,12 @@
+{
+  "schema": "case-to-automation/review/v1",
+  "handoff_sha256": "e06196fff1aca794350b2475f2196ab7533c1c708e3f68b6d7ef77982747015c",
+  "reviewed": true,
+  "deferred_ids": ["O-SYNC"],
+  "tests": {
+    "TASK-051590dad33a5342": ["TaskListTests::test_all"],
+    "TASK-64bad294e69bbc5a": ["TaskListTests::test_active"],
+    "TASK-a1ce38bdd370a122": ["TaskListTests::test_completed"],
+    "TASK-e62daab2a5e6f8a8": ["TaskListTests::test_complete_and_archive"]
+  }
+}

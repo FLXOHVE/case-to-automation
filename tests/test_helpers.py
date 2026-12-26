@@ -38,10 +38,60 @@ class HelperTests(unittest.TestCase):
         return runner.read_junit(target)
 
     def test_zero_test_suite_totals_are_not_execution(self):
-        tests = self.read_xml('<testsuite tests="5" failures="0"/>')
+        with self.assertRaisesRegex(ValueError, "tests"):
+            self.read_xml('<testsuite tests="5" failures="0"/>')
+        tests = self.read_xml('<testsuite tests="0" failures="0"/>')
         result = runner.assess(0, tests, 5, ["x"] * 5)
         self.assertEqual("not_passed", result["status"])
         self.assertIn("zero_reported_tests", result["reasons"])
+
+    def test_declared_totals_must_match_actual_testcases_in_every_suite(self):
+        for declared in ("0", "2", "-1", "1.0", "unknown", "", "0_1"):
+            with self.subTest(declared=declared), self.assertRaisesRegex(ValueError, "tests"):
+                self.read_xml(f'<testsuite tests="{declared}"><testcase name="x"/></testsuite>')
+        for outer, inner in ((2, 1), (1, 2), (0, 1)):
+            xml = (f'<testsuites tests="{outer}"><testsuite tests="{inner}">'
+                   '<testcase name="x"/></testsuite></testsuites>')
+            with self.subTest(outer=outer, inner=inner), self.assertRaisesRegex(ValueError, "tests"):
+                self.read_xml(xml)
+
+    def test_run_report_escapes_test_ids_and_shows_missing_and_extra_occurrences(self):
+        record = {
+            "status": "not_passed", "returncode": 0,
+            "counts": {"total": 3, "passed": 3, "failed": 0, "skipped": 0, "error": 0, "unknown": 0},
+            "expected_count": 2, "expected_tests": ["a", "<missing>"],
+            "tests": [{"id": name, "status": "passed"} for name in ("a", "a", "<script>bad()</script>")],
+            "reports": ["suites/A #1.xml"], "reasons": ["unexpected_tests: <script>bad()</script>"],
+        }
+        html = runner.render_result(record)
+        self.assertIn("Verification failed", html)
+        self.assertIn("&lt;missing&gt;", html)
+        self.assertIn("extra occurrences", html)
+        self.assertIn("unexpected · passed", html)
+        self.assertNotIn("<script>", html)
+        self.assertIn('href="suites/A%20%231.xml"', html)
+        self.assertIn("Passing entries (0)", html)
+
+    def test_nested_totals_allow_omission_and_count_skips_once(self):
+        xml = ('<testsuites xmlns="urn:xunit" tests="2" skipped="1">'
+               '<testsuite tests="1"><testcase name="x"/></testsuite>'
+               '<testsuite><testcase name="y"><skipped/></testcase></testsuite></testsuites>')
+        tests = self.read_xml(xml)
+        self.assertEqual(["passed", "skipped"], [case["status"] for case in tests])
+        self.assertEqual("not_passed", runner.assess(0, tests, 2, ["x", "y"])["status"])
+
+    def test_contradictory_totals_cannot_pass_a_matching_selection(self):
+        (self.root / "fixture.py").write_text(
+            "from pathlib import Path\nimport sys\n"
+            "Path(sys.argv[1]).write_text('<testsuite tests=\"2\"><testcase name=\"x\"/></testsuite>')",
+            encoding="utf-8")
+        result = runner.execute(self.root, self.root / "bad-count",
+                                [sys.executable, "fixture.py", "{junit}"], source_files=["fixture.py"],
+                                expected_count=1, expected_tests=["x"])
+        self.assertEqual(0, result["returncode"])
+        self.assertEqual("not_passed", result["status"])
+        self.assertTrue(any("tests" in reason and "junit_report_unavailable" in reason
+                            for reason in result["reasons"]))
 
     def test_native_failures_errors_and_skips_are_rejected(self):
         for event, expected in (("failure", "failed"), ("error", "error"), ("skipped", "skipped")):
@@ -155,7 +205,17 @@ class HelperTests(unittest.TestCase):
         summary = demo.run_demo(self.root / "demo")
         self.assertTrue(summary["demo_verified"])
         scenarios = summary["scenarios"]
-        self.assertEqual(2, scenarios["pass"]["counts"]["passed"])
+        self.assertEqual(4, scenarios["pass"]["counts"]["passed"])
+        self.assertEqual(1, scenarios["leak"]["counts"]["failed"])
+        self.assertEqual(0, scenarios["totals"]["native_exit_code"])
+        self.assertEqual("not_passed", scenarios["totals"]["actual_verdict"])
+        self.assertEqual(["O-SYNC"], summary["deferred_ids"])
+        trace = json.loads((self.root / "demo" / scenarios["leak"]["trace"]).read_text(encoding="utf-8"))
+        archive = next(row for row in trace["cases"] if "CL-ARCHIVE" in row["claims"])
+        self.assertEqual("TASK-e62daab2a5e6f8a8", archive["case_id"])
+        self.assertEqual({"TaskListTests::test_complete_and_archive": "failed"}, archive["native_results"])
+        log = (self.root / "demo/synthetic-project/runs/leak/native.log").read_text(encoding="utf-8")
+        self.assertIn("Archived task leaked into the default list", log)
         self.assertGreater(scenarios["fail"]["counts"]["failed"], 0)
         self.assertEqual(1, scenarios["skip"]["counts"]["skipped"])
         self.assertEqual(0, scenarios["zero"]["counts"]["total"])

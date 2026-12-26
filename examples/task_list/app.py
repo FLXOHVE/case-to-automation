@@ -3,7 +3,12 @@
 
 class TaskList:
     def __init__(self):
-        self.tasks = {"A": {"completed": False, "archived": False}}
+        self.tasks = {key: {"completed": key == "C", "archived": False} for key in "ABC"}
+
+    def visible_ids(self, mode="All"):
+        wanted = {"All": None, "Active": False, "Completed": True}[mode]
+        return [key for key, task in self.tasks.items() if not task["archived"]
+                and (wanted is None or task["completed"] == wanted)]
 
     def complete(self, task_id):
         self.tasks[task_id]["completed"] = True

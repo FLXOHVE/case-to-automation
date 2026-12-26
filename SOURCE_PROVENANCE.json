@@ -7,9 +7,10 @@
       "destination": "skills/case-to-automation/SKILL.md",
       "modified": true,
       "original_sha256": "79e90376c528619ac227a54af4d1109356fdec721c82341f00c419406ea98daa",
-      "current_sha256": "735dd6756b96ad04fd52e44bcd82afc8d0b11ba2c82c961fb74d170d9d9a226a",
+      "current_sha256": "70140ccacfedcc4a775018b08d56682b8b7569166b70bb8fe80d073264221bef",
       "changes": [
-        "Normalize line endings/trailing whitespace for publication; third-party notice wording is preserved."
+        "Normalize line endings/trailing whitespace for publication; third-party notice wording is preserved.",
+        "Check suite counts and per-test evidence, connect a reviewed draft to native tests and document framework state checks."
       ]
     },
     {
@@ -25,9 +26,12 @@
     {
       "source": ".agents/skills/case-to-automation/references/implementation.md",
       "destination": "skills/case-to-automation/references/implementation.md",
-      "modified": false,
+      "modified": true,
       "original_sha256": "53e5bcf9fe8429a94a0527c298ff319aef25317ad46fdb441af7e3ee41d11425",
-      "current_sha256": "53e5bcf9fe8429a94a0527c298ff319aef25317ad46fdb441af7e3ee41d11425"
+      "current_sha256": "1fc83b073f7e673c5ecdda2f5fdecb7ccb210daa543cbd5897fd04148c49e9a1",
+      "changes": [
+        "Check suite counts and per-test evidence, connect a reviewed draft to native tests and document framework state checks."
+      ]
     },
     {
       "source": ".agents/skills/case-to-automation/references/navigation-discovery.md",
@@ -63,17 +67,20 @@
     {
       "source": ".agents/skills/case-to-automation/scripts/run_and_verify.py",
       "destination": "skills/case-to-automation/scripts/run_and_verify.py",
-      "modified": false,
+      "modified": true,
       "original_sha256": "ce28ff578bb2f31bbb87779f76a056ece40112be910c5ae5a33407300bc5f1a0",
-      "current_sha256": "ce28ff578bb2f31bbb87779f76a056ece40112be910c5ae5a33407300bc5f1a0"
+      "current_sha256": "e335a314da68b5636eb2238811ee69b9b2ad1ce8f367712d9467ee2b9395cb33",
+      "changes": [
+        "Check suite counts and per-test evidence, connect a reviewed draft to native tests and document framework state checks."
+      ]
     }
   ],
   "adapted_test_source": {
     "source": "tests/unit/test_generic_skill_tools.py",
     "original_sha256": "84aa1c3cf8bcfc797f6f26338d39c902e56bd9b1e23384fc2774ff703068adc4",
     "destination": "tests/test_helpers.py",
-    "changes": "Port representative helper checks to stdlib unittest; add real native runner integration and demo error-regression coverage.",
-    "current_sha256": "ccdf1485f12ff85875f44a09ed80901e51d4e3e0b3db68f5eab00bac1fcb7dcc"
+    "changes": "Port representative helper checks to stdlib unittest; add real native runner integration and demo error-regression coverage. Exercise conflicting suite totals and reviewed case mappings.",
+    "current_sha256": "45aa53b264d7a7b27cede6216b7e46385a994c4b32b0c3d4fc9ac2ffc4a62314"
   },
   "license_status": {
     "project_license": "MIT",
@@ -81,31 +88,63 @@
   },
   "added_files": [
     ".gitattributes",
+    ".github/ISSUE_TEMPLATE/reproduction.md",
     ".github/workflows/ci.yml",
     ".gitignore",
     "LICENSE",
     "README.md",
     "README.zh-CN.md",
+    "docs/quickstart.md",
+    "docs/report.png",
+    "examples/gradle/reports.gradle",
     "examples/task_list/app.py",
     "examples/task_list/cases.md",
+    "examples/task_list/handoff.json",
+    "examples/task_list/review.json",
     "examples/task_list/run_tests.py",
     "skills/case-to-automation/LICENSE",
+    "skills/case-to-automation/references/framework-state-checks.md",
+    "skills/case-to-automation/references/handoff.md",
+    "skills/case-to-automation/scripts/draft_selection.py",
+    "skills/case-to-automation/scripts/run_handoff.py",
+    "tests/test_cli.py",
+    "tests/test_handoff.py",
     "tests/test_helpers.py",
-    "tools/demo.py"
+    "tests/test_suites.py",
+    "tools/build_cli.py",
+    "tools/cli_entry.py",
+    "tools/demo.py",
+    "tools/report.py"
   ],
   "added_file_sha256": {
     ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
-    ".github/workflows/ci.yml": "ae747973b1983817e1e80b1673f5f4109d91d7bcb7d1d85c4738301f69886775",
-    ".gitignore": "9ca77c9452aba7cad9878620127764aac21e6f75dda8f8200fd6c110e1c50bd6",
+    ".github/ISSUE_TEMPLATE/reproduction.md": "aacaff5ecdb9f5c0cf20cd190f48bfe48bd9c81aa1320edcc6f83a1f808da8f2",
+    ".github/workflows/ci.yml": "592b72301dbaf11daa88b59a8ff7ee1d7a2492fa02ccd555a6d12dd80ac425c5",
+    ".gitignore": "ec11c0fd4e8ddc08f61168538a84eda31ae8c6972e1992f50f454fa7fed6dcd0",
     "LICENSE": "b4870729ed3fcd5f58b512800d0831f780cc6db98cda17a356e5d1c9f2401ab3",
-    "README.md": "3571a3a78b1f731dd925ac379ea011410b86017de3ddb7a3d5dc726205b41b4d",
-    "README.zh-CN.md": "a1142f496b67681ecdcc2c502a3524ae6024dcfd87b94444dfa98e176011e471",
-    "examples/task_list/app.py": "ee907646d13dec8450f109a0fd50fcf773ea289ffe54417893aaef168705eeb9",
-    "examples/task_list/cases.md": "32a37d571784510e518844260c83e427044f05831be98865efbf57cbbb826bcc",
-    "examples/task_list/run_tests.py": "2e47a557b0692b18a640eb08267e8295bcc5e1a3a0db9636dfd8e727ee2a65ff",
+    "README.md": "3223f3ab5848d4ae362e2b9c316a7740040864fa1fcb815739fe9d6b643ea012",
+    "README.zh-CN.md": "4e7f1ab5a2c3c85a74064d79318ca88941328471fdddd1aa7c80a56198b1ce8c",
+    "docs/quickstart.md": "c56d239c79af2663e0389b37b5bd6bdd8cad89f3f8365197214496cd60c825da",
+    "docs/report.png": "8ede4a3e01839ee7cf035aec9caf7649bfa2f18fc4fc84d521a3119e1fec1fcc",
+    "examples/gradle/reports.gradle": "120ab97772611a26411c9a751cf67bf7136cb8a880c7d0c63beef7bb3039a0c7",
+    "examples/task_list/app.py": "a30672c71706cd5aec1260bc550ff9276dbc45f22e95a1236594acce12c7c997",
+    "examples/task_list/cases.md": "e68505b071fcb9659e78df6148f7ae68a3c510ee93f1dfdc117046954c5a993f",
+    "examples/task_list/handoff.json": "db437839ed40b8dfd1822b1190cec343061ca8cf899165e44765ab554212e807",
+    "examples/task_list/review.json": "9e1bca08ac2780a821aad1da3fb58699c9ac8aaa22a9397e6d9b42245df9d693",
+    "examples/task_list/run_tests.py": "7b2e6888868a0585a37bc4866326042b9631adaf5ffd7b1db285101da39ac0d4",
     "skills/case-to-automation/LICENSE": "b4870729ed3fcd5f58b512800d0831f780cc6db98cda17a356e5d1c9f2401ab3",
-    "tests/test_helpers.py": "ccdf1485f12ff85875f44a09ed80901e51d4e3e0b3db68f5eab00bac1fcb7dcc",
-    "tools/demo.py": "964fff51e0cf7a179649091cc991a07f502de07c78d672602873c0a303859571"
+    "skills/case-to-automation/references/framework-state-checks.md": "ff03c31384fd2239e531f64020c32143cc43f9b4b5e2b1a927bc7e7a8b4b757a",
+    "skills/case-to-automation/references/handoff.md": "2aaf7617ecc107caf31c70447a1d66943448bf9e14289346f64afdb587c90759",
+    "skills/case-to-automation/scripts/draft_selection.py": "900f7ce48944a3fb57cf805119db8184523fff087d87177cf497b3b044586409",
+    "skills/case-to-automation/scripts/run_handoff.py": "4c7402fe886f157d143d5d1b42cd04f6545be8c19bb81d8fb9ef005447f7e517",
+    "tests/test_cli.py": "6b2a4907f7f05e4a09f26fb67e8ddb2666342987bd179dc509b71fc62d95ec33",
+    "tests/test_handoff.py": "297d2b0923468df178af23f1faf7fa3b779ab081d30b40485b4c5309a4399be1",
+    "tests/test_helpers.py": "45aa53b264d7a7b27cede6216b7e46385a994c4b32b0c3d4fc9ac2ffc4a62314",
+    "tests/test_suites.py": "efccb471d2f9af66a8ed8f0ee0bd5d4355dab26cc1c536f48053eab414fa3047",
+    "tools/build_cli.py": "d883d06a350af3eac0feb6d0263bac165d271efacdf775d85abf27268125f130",
+    "tools/cli_entry.py": "710e0338ff1d54ec8555bf8f9f2cda903a30cc008ff5c4f9ca26252b4e6a669b",
+    "tools/demo.py": "f98e5110015a1ea87439c48257bdd18912f787a3f17bd485f830c8c230a3ce7a",
+    "tools/report.py": "0b67c93fc53d37bde1bac69fd02515a34f7ae148c57d2e2d69b54379d8235bea"
   },
   "hash_basis": "Original hashes preserve the input snapshot. Current and added-file hashes describe Git blob bytes, before checkout line-ending conversion."
 }

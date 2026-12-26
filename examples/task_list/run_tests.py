@@ -17,21 +17,22 @@ class TaskListTests(unittest.TestCase):
     def setUp(self):
         self.app = TaskList()
 
+    def test_all(self):
+        self.assertCountEqual(["A", "B", "C"], self.app.visible_ids("All"))
+
+    def test_active(self):
+        self.assertCountEqual(["A", "B"], self.app.visible_ids("Active"))
+
+    def test_completed(self):
+        self.assertCountEqual(["C"], self.app.visible_ids("Completed"))
+
     def test_complete_and_archive(self):
+        self.assertIn("A", self.app.visible_ids())
         self.app.complete("A")
         self.assertTrue(self.app.tasks["A"]["completed"])
         self.app.archive("A")
         self.assertIn("A", self.app.archived_ids())
-
-    def test_reject_active_archive(self):
-        with self.assertRaises(ValueError):
-            self.app.archive("A")
-        self.assertFalse(self.app.tasks["A"]["completed"])
-        self.assertEqual([], self.app.archived_ids())
-
-    @unittest.skip("External synchronization is not implemented in this fictional fixture")
-    def test_external_sync(self):
-        self.fail("Must not be reported as a passing test")
+        self.assertNotIn("A", self.app.visible_ids(), "Archived task leaked into the default list")
 
 
 class RecordingResult(unittest.TextTestResult):
@@ -63,23 +64,32 @@ def broken_archive(self, task_id):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--scenario", choices=("pass", "fail", "skip", "zero"), required=True)
+    parser.add_argument("--scenario", choices=("pass", "fail", "leak", "skip", "zero", "totals"), required=True)
     parser.add_argument("--junit", type=Path, required=True)
     args = parser.parse_args()
-    selected = [] if args.scenario == "zero" else ["test_complete_and_archive"]
-    if args.scenario in {"pass", "fail"}:
-        selected.append("test_reject_active_archive")
-    elif args.scenario == "skip":
-        selected.append("test_external_sync")
+    selected = [] if args.scenario == "zero" else unittest.defaultTestLoader.getTestCaseNames(TaskListTests)
+    if args.scenario == "skip":
+        TaskListTests.test_complete_and_archive = unittest.skip("Simulate a missing prerequisite")(
+            TaskListTests.test_complete_and_archive)
     suite = unittest.TestSuite(TaskListTests(name) for name in selected)
     runner = unittest.TextTestRunner(resultclass=RecordingResult, verbosity=2)
     if args.scenario == "fail":
         with patch.object(TaskList, "archive", broken_archive):
             result = runner.run(suite)
+    elif args.scenario == "leak":
+        visible = TaskList.visible_ids
+
+        def leak(self, mode="All"):
+            return list(self.tasks) if mode == "All" else visible(self, mode)
+
+        with patch.object(TaskList, "visible_ids", leak):
+            result = runner.run(suite)
     else:
         result = runner.run(suite)
     root = ET.Element("testsuite", tests=str(result.testsRun), failures=str(len(result.failures)),
                       errors=str(len(result.errors)), skipped=str(len(result.skipped)))
+    if args.scenario == "totals":
+        root.set("tests", str(result.testsRun + 1))
     for test, status, details in result.rows:
         case = ET.SubElement(root, "testcase", classname=type(test).__name__, name=test._testMethodName)
         if status:

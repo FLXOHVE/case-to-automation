@@ -1,24 +1,16 @@
-# Fictional source test cases
+# Synthetic task list
 
-These synthetic cases are supplied to demonstrate automation and result verification. They do not describe a real product.
+This is the reviewed example shipped with [Evidence Test Workbench](https://github.com/FLXOHVE/evidence-test-workbench). [handoff.json](handoff.json) contains the upstream draft and source excerpts. [review.json](review.json) binds this specific version to independently written [unittest methods](run_tests.py).
 
-## TC-001 — Complete and archive a task
+Start every test with active tasks A and B and completed task C.
 
-Preparation: a fresh task list contains active task A.
+| Case ID | Observation | Native method |
+|---|---|---|
+| TASK-051590dad33a5342 | All shows exactly A, B and C | test_all |
+| TASK-64bad294e69bbc5a | Active shows exactly A and B | test_active |
+| TASK-a1ce38bdd370a122 | Completed shows exactly C | test_completed |
+| TASK-e62daab2a5e6f8a8 | Complete A, observe it as completed, then archive it. Verify both presence in the archive and absence from the default list. | test_complete_and_archive |
 
-1. Complete A. Expect A to be marked completed.
-2. Archive A. Expect A to remain available in the archive.
+External synchronization (`O-SYNC`) has no specified outcome. It remains deferred in every run. The separate skip scenario simulates an unavailable prerequisite for the archive test.
 
-Automation: `TaskListTests::test_complete_and_archive`.
-
-## TC-002 — Reject archiving an active task
-
-Preparation: a fresh task list contains active task A.
-
-1. Try to archive A. Expect a validation error, with A still active and absent from the archive.
-
-Automation: `TaskListTests::test_reject_active_archive`.
-
-## Deliberately incomplete scope
-
-External synchronization is unspecified. The demo's skipped test explicitly represents this missing implementation; it must not be counted as a passing result.
+The review flag applies only to this synthetic example. The upstream draft remains unapproved. Re-check the assertions and deferred scope whenever its content changes.

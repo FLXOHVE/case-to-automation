@@ -10,11 +10,14 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import hashlib
+from html import escape
 import json
 import math
 from pathlib import Path
 import subprocess
+import sys
 import time
+from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
 
@@ -35,6 +38,29 @@ def fingerprints(project: Path, files: list[str]) -> dict[str, str]:
     return result
 
 
+SELECTION_SCHEMA = "case-to-automation/selection/v1"
+
+
+def unique_keys(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        value[key] = item
+    return value
+
+
+def read_selection(path: Path) -> list[str]:
+    data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+    if isinstance(data, dict):
+        if data.get("schema") != SELECTION_SCHEMA or data.get("reviewed") is not True:
+            raise ValueError("Selection pending review. Compare the IDs against the intended test scope")
+        data = data.get("tests")
+    if not isinstance(data, list):
+        raise ValueError("Expected a JSON array of JUnit IDs or a reviewed v1 selection")
+    return data
+
+
 def read_junit(path: Path) -> list[dict]:
     """Read actual testcase elements; suite totals alone cannot prove execution."""
     def tag(node):
@@ -50,7 +76,7 @@ def read_junit(path: Path) -> list[dict]:
         events = [tag(child) for child in case]
         attrs = case.attrib
         name, classname = attrs.get("name", ""), attrs.get("classname", "")
-        if not name:
+        if not name.strip():
             raise ValueError("JUnit testcase has no name")
         native_status = attrs.get("status", "").strip().lower()
         native_result = attrs.get("result", "").strip().lower()
@@ -76,14 +102,24 @@ def read_junit(path: Path) -> list[dict]:
         if suite_events:
             raise ValueError("Suite-level result outside testcases: " + ", ".join(sorted(suite_events)))
         descendant_counts = Counter(case_statuses[id(case)] for case in suite.iter() if tag(case) == "testcase")
+        # The caller's selection and the reporter's accounting are independent.
+        # Count leaf cases once, even when both a parent and child declare totals.
+        def counter_value(key):
+            raw = suite.attrib[key].strip()
+            if not raw.isascii() or not raw.isdecimal():
+                raise ValueError(f"Invalid suite {key} counter")
+            return int(raw)
+
+        if "tests" in suite.attrib:
+            declared = counter_value("tests")
+            actual = sum(descendant_counts.values())
+            if declared != actual:
+                raise ValueError(f"Suite tests mismatch: declared={declared}, actual={actual}")
         for counter, status in (("errors", "error"), ("failures", "failed"), ("skipped", "skipped"), ("disabled", "skipped")):
             if counter not in suite.attrib:
                 continue
-            try:
-                declared = int(suite.attrib[counter])
-            except ValueError as exc:
-                raise ValueError(f"Invalid suite {counter} counter") from exc
-            if declared < 0 or declared > descendant_counts[status]:
+            declared = counter_value(counter)
+            if declared > descendant_counts[status]:
                 raise ValueError(f"Unaccounted suite {counter}: {declared}")
     return tests
 
@@ -124,21 +160,90 @@ def assess(returncode: int, tests: list[dict], expected_count: int,
                       for status in ("passed", "failed", "error", "skipped", "unknown")}}}
 
 
+def render_result(record: dict, trace: dict | None = None) -> str:
+    """Read-only view of one run. Keep the verdict independent of rendering."""
+    ok = record["status"] == "verified_passed"
+    counts = record["counts"]
+    expected = Counter(record["expected_tests"])
+    actual = Counter(t["id"] for t in record["tests"])
+    unmatched, accepted = [], []
+    bindings = {}
+    if trace:
+        for case in trace["cases"]:
+            for test in case["native_results"]:
+                bindings[test] = case["case_id"]
+
+    def row(name, status):
+        caption = f'<small>{escape(bindings[name])}</small>' if name in bindings else ""
+        return f'<li><b>{escape(status)}</b><div>{escape(name)}{caption}</div></li>'
+
+    for name, number in (expected - actual).items():
+        unmatched.append(row(name, f"missing ×{number}"))
+    for test in record["tests"]:
+        name, status = test["id"], test["status"]
+        if name not in expected:
+            status = "unexpected · " + status
+        elif actual[name] > expected[name]:
+            status = "extra occurrences · " + status
+        (accepted if status == "passed" else unmatched).append(row(name, status))
+
+    title = "Selection verified" if ok else "Verification failed"
+    notes = "".join(f'<p>{escape(reason)}</p>' for reason in record["reasons"])
+    links = ['<a href="verification.json">Full JSON</a>', '<a href="native.log">Native log</a>']
+    if trace:
+        links.append('<a href="trace.json">Case trace</a>')
+        if trace["deferred_ids"]:
+            notes += '<p>Outside this run · ' + escape(", ".join(trace["deferred_ids"])) + '</p>'
+    reports = "".join(f'<p><a href="{quote(name)}">{escape(name)}</a></p>'
+                      for name in record.get("reports", ()))
+    return """<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Case to Automation · Native evidence</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#132f36;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;width:93vw;margin:2rem auto;overflow-wrap:anywhere;border-top:5px solid #086861}
+header,article,details{margin:16px 0;padding:18px;border-radius:10px;border:1px solid #d4dedc;background:#fff}
+h1{font-size:clamp(26px,5vw,42px);letter-spacing:-.04em;line-height:1.1;margin:14px 0}
+p{margin:8px 0}summary{cursor:pointer;font-weight:650}a,summary,.pass b,.pass h1{color:#086861}
+.reject b,.reject h1{color:#9c3214}ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:12px;align-items:baseline;border-top:1px solid #e4ebe8;padding:10px 0}
+li b{flex:0 0 24%}small,footer{display:block;color:#4b6269}footer{font-size:14px}
+</style>""" + f"""<main><header class="{'pass' if ok else 'reject'}">Case to Automation · Native exit {record['returncode']}
+<h1>{title}</h1><p>{record['expected_count']} expected · {counts['total']} reported · {counts['passed']} passed
+ · {counts['failed']} failed · {counts['skipped']} skipped · {counts['error']} errors · {counts['unknown']} unknown</p>
+{notes}<nav>{' · '.join(links)}</nav></header>
+{('<article class="reject"><ul>' + ''.join(unmatched) + '</ul></article>') if unmatched else ''}
+<details class="pass"><summary>Passing entries ({len(accepted)})</summary><ul>{''.join(accepted)}</ul></details>
+{('<details><summary>JUnit reports</summary>' + reports + '</details>') if reports else ''}
+<footer>Check assertion coverage separately. Inspect local logs and paths before sharing.</footer></main></html>"""
+
+
 def execute(project: Path, output: Path, command: list[str], *, source_files: list[str],
-            expected_count: int, expected_tests: list[str], timeout: float = 300) -> dict:
+            expected_count: int, expected_tests: list[str], timeout: float = 300,
+            expected_sources: dict[str, str] | None = None, junit_dir: bool = False) -> dict:
     project = project.resolve()
     if not project.is_dir():
         raise ValueError("Project directory does not exist")
     output = contained(project, output)
     if output == project or not command or not source_files:
         raise ValueError("Provide a new run subdirectory, test source files and native command")
-    if expected_count < 1 or len(expected_tests) != expected_count or not math.isfinite(timeout) or timeout <= 0:
+    if (expected_count < 1 or not isinstance(expected_tests, list) or len(expected_tests) != expected_count
+            or not all(isinstance(t, str) and t.strip() for t in expected_tests)
+            or not math.isfinite(timeout) or timeout <= 0):
         raise ValueError("Provide every expected JUnit test ID (repeat occurrences); their count and timeout must be positive")
     before = fingerprints(project, source_files)
+    if expected_sources is not None and before != expected_sources:
+        raise ValueError("Selected sources changed after case review was loaded")
     # A new directory prevents old green evidence from being adopted accidentally.
     output.mkdir(parents=True, exist_ok=False)
-    junit = output / "junit.xml"
-    argv = [part.replace("{junit}", str(junit)).replace("{output_dir}", str(output)) for part in command]
+    junit = output / ("suites" if junit_dir else "junit.xml")
+    if junit_dir:
+        junit.mkdir()
+    placeholder = "{junit_dir}" if junit_dir else "{junit}"
+    argv = [part.replace(placeholder, str(junit)).replace("{output_dir}", str(output)) for part in command]
+    # Windows executable lookup can otherwise pick the base Python outside a venv.
+    if argv[0] == "{python}":
+        argv[0] = sys.executable
     record = {"command": argv, "cwd": str(project), "sources_before": before,
               "expected_count": expected_count, "expected_tests": expected_tests,
               "junit": str(junit), "stdout_log": str(output / "native.log"),
@@ -159,9 +264,21 @@ def execute(project: Path, output: Path, command: list[str], *, source_files: li
         start_error = f"{type(exc).__name__}: {exc}"
     tests, report_error = [], start_error
     try:
-        if not junit.is_file() or junit.is_symlink():
-            raise ValueError("Native command did not create a regular junit.xml in this new run directory")
-        tests = read_junit(junit)
+        if junit.is_symlink() or contained(output, junit) != junit:
+            raise ValueError("Expected regular local JUnit evidence in this run directory")
+        reports = sorted(junit.glob("*.xml")) if junit_dir else [junit]
+        if not reports:
+            raise ValueError("No JUnit XML files in the fresh reports directory")
+        inspected = []
+        for report in reports:
+            if not report.is_file() or report.is_symlink() or contained(output, report) != report:
+                raise ValueError(f"Expected a regular JUnit XML file: {report.name}")
+            try:
+                inspected.extend(read_junit(report))
+            except (ET.ParseError, ValueError) as exc:
+                raise ValueError(f"{report.name}: {exc}") from exc
+        tests = inspected
+        record["reports"] = [f.relative_to(output).as_posix() for f in reports]
     except (OSError, ET.ParseError, ValueError) as exc:
         report_error = "; ".join(filter(None, [report_error, f"{type(exc).__name__}: {exc}"]))
     try:
@@ -176,6 +293,7 @@ def execute(project: Path, output: Path, command: list[str], *, source_files: li
     if timed_out:
         record["recovery_note"] = "Native process stopped; verify any child processes/external effects using project recovery rules before retrying."
     (output / "verification.json").write_text(json.dumps(record, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    (output / "verification.html").write_text(render_result(record), encoding="utf-8")
     return record
 
 
@@ -184,16 +302,31 @@ def main() -> int:
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path, help="New run directory inside project; never overwritten")
     parser.add_argument("--source", action="append", required=True, help="Selected source path relative to project; repeat as needed")
-    parser.add_argument("--expected-count", required=True, type=int)
-    parser.add_argument("--expected-test", action="append", required=True, help="Every exact JUnit classname::name (or name without classname); repeat for each selected test")
+    parser.add_argument("--expected-count", type=int, help="Required with --expected-test")
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--expected-test", action="append", help="Every exact JUnit classname::name (or name without classname); repeat for each selected test")
+    selection.add_argument("--expected-file", type=Path, help="Reviewed ID list or v1 selection relative to project")
+    parser.add_argument("--junit-dir", action="store_true", help="Read all *.xml files directly in a fresh {junit_dir} directory")
     parser.add_argument("--timeout", type=float, default=300)
-    parser.add_argument("command", nargs=argparse.REMAINDER, help="After --: reviewed native argv; {junit} is the new XML output path")
+    parser.add_argument("command", nargs=argparse.REMAINDER, help="After -- use {python} for this interpreter, {junit} for the fresh XML path")
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     output = args.output if args.output.is_absolute() else args.project / args.output
     try:
+        snapshot = None
+        if args.expected_file is not None:
+            root = args.project.resolve()
+            ids_file = contained(root, root / args.expected_file)
+            args.source.append(ids_file.relative_to(root).as_posix())
+            snapshot = fingerprints(root, args.source)
+            args.expected_test = read_selection(ids_file)
+            if args.expected_count is None:
+                args.expected_count = len(args.expected_test)
+        if args.expected_count is None:
+            parser.error("Provide --expected-count with --expected-test")
         result = execute(args.project, output, command, source_files=args.source,
-                         expected_count=args.expected_count, expected_tests=args.expected_test, timeout=args.timeout)
+                         expected_count=args.expected_count, expected_tests=args.expected_test, timeout=args.timeout,
+                         expected_sources=snapshot, junit_dir=args.junit_dir)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"Run verification could not start: {exc}\n")
     print(json.dumps({"status": result["status"], "counts": result["counts"],

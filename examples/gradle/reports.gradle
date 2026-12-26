@@ -1,0 +1,12 @@
+// Optional init script for a single Gradle root project's "test" task.
+// Only the selected run's directory is passed in by run_and_verify.py.
+def outputDir = gradle.startParameter.projectProperties['caseEvidenceDir']
+if (!outputDir) throw new GradleException('Missing -PcaseEvidenceDir={junit_dir}')
+gradle.rootProject { project ->
+    project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach { task ->
+        if (task.name == 'test') {
+            task.reports.junitXml.required.set(true)
+            task.reports.junitXml.outputLocation.set(project.file(outputDir))
+        }
+    }
+}

@@ -4,5 +4,8 @@ __pycache__/
 .env
 .env.*
 demo-output/
+packaged-demo/
+/examples/task_list/runs/
+/evidence/
 dist/
 .pytest_cache/

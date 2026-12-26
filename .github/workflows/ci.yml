@@ -19,3 +19,14 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python tools/demo.py --output demo-output
       - run: python skills/case-to-automation/scripts/package_skill.py --output dist/case-to-automation.zip
+      - run: python tools/build_cli.py
+      - run: python dist/case-to-automation.pyz demo --output packaged-demo
+      - name: Preserve the CLI and skill
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        uses: actions/upload-artifact@v4
+        with:
+          name: case-to-automation
+          path: |
+            dist/case-to-automation.pyz
+            dist/case-to-automation.zip
+          if-no-files-found: error

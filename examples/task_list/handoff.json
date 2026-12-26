@@ -1,0 +1,161 @@
+{
+  "schema": "evidence-test-workbench/handoff/v1",
+  "status": "draft",
+  "target": {
+    "product": "fictional-task-list",
+    "release": "v1",
+    "configuration": "offline synthetic fixture"
+  },
+  "phase": "core",
+  "claims": [
+    {
+      "id": "CL-ARCHIVE",
+      "source_id": "synthetic:task-list-v1",
+      "quote": "R3. A completed task can be archived. The task disappears from the default list and appears in the archive.",
+      "statement": "Archiving moves a completed task out of the default list into the archive.",
+      "semantic_status": "confirmed",
+      "claim_type": "behavior"
+    },
+    {
+      "id": "CL-COMPLETE",
+      "source_id": "synthetic:task-list-v1",
+      "quote": "R2. An active task can be marked complete. The row then shows Completed.",
+      "statement": "An active task can be marked complete.",
+      "semantic_status": "confirmed",
+      "claim_type": "behavior"
+    },
+    {
+      "id": "CL-FILTER",
+      "source_id": "synthetic:task-list-v1",
+      "quote": "R1. The task list offers All, Active and Completed filters. Selecting a filter shows only tasks matching that filter; All shows every non-archived task.",
+      "statement": "Filter selection controls the visible task rows.",
+      "semantic_status": "confirmed",
+      "claim_type": "behavior"
+    },
+    {
+      "id": "CL-RESET",
+      "source_id": "synthetic:task-list-v1",
+      "quote": "R4. The test fixture can be reset to two active tasks and one completed task.",
+      "statement": "The fixture can reset its sample state.",
+      "semantic_status": "confirmed",
+      "claim_type": "constraint"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TASK-051590dad33a5342",
+      "title": "Filter tasks with All",
+      "obligation_ids": [
+        "O-FILTER"
+      ],
+      "claim_ids": [
+        "CL-FILTER",
+        "CL-RESET"
+      ],
+      "preconditions": [
+        {
+          "state": "Sample tasks loaded",
+          "setup": "Reset the synthetic fixture to active tasks A and B and completed task C."
+        }
+      ],
+      "steps": [
+        {
+          "action": "Select the All filter.",
+          "expected": "Tasks A, B and C are visible.",
+          "exact_text_claim_ids": []
+        }
+      ]
+    },
+    {
+      "id": "TASK-64bad294e69bbc5a",
+      "title": "Filter tasks with Active",
+      "obligation_ids": [
+        "O-FILTER"
+      ],
+      "claim_ids": [
+        "CL-FILTER",
+        "CL-RESET"
+      ],
+      "preconditions": [
+        {
+          "state": "Sample tasks loaded",
+          "setup": "Reset the synthetic fixture to active tasks A and B and completed task C."
+        }
+      ],
+      "steps": [
+        {
+          "action": "Select the Active filter.",
+          "expected": "Only tasks A and B are visible.",
+          "exact_text_claim_ids": []
+        }
+      ]
+    },
+    {
+      "id": "TASK-a1ce38bdd370a122",
+      "title": "Filter tasks with Completed",
+      "obligation_ids": [
+        "O-FILTER"
+      ],
+      "claim_ids": [
+        "CL-FILTER",
+        "CL-RESET"
+      ],
+      "preconditions": [
+        {
+          "state": "Sample tasks loaded",
+          "setup": "Reset the synthetic fixture to active tasks A and B and completed task C."
+        }
+      ],
+      "steps": [
+        {
+          "action": "Select the Completed filter.",
+          "expected": "Only task C is visible.",
+          "exact_text_claim_ids": []
+        }
+      ]
+    },
+    {
+      "id": "TASK-e62daab2a5e6f8a8",
+      "title": "Complete and archive an active task",
+      "obligation_ids": [
+        "O-ARCHIVE"
+      ],
+      "claim_ids": [
+        "CL-ARCHIVE",
+        "CL-COMPLETE",
+        "CL-RESET"
+      ],
+      "preconditions": [
+        {
+          "state": "Sample tasks loaded",
+          "setup": "Reset the synthetic fixture to active tasks A and B and completed task C."
+        }
+      ],
+      "steps": [
+        {
+          "action": "Mark active task A as complete.",
+          "expected": "Task A shows Completed.",
+          "exact_text_claim_ids": []
+        },
+        {
+          "action": "Archive task A.",
+          "expected": "Task A is absent from the default list and present in the archive.",
+          "exact_text_claim_ids": []
+        }
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "id": "O-SYNC",
+      "objective": "Determine archive synchronization behavior.",
+      "status": "gap_rule",
+      "phase": "coupling",
+      "catalog_refs": [],
+      "reason": "R5 leaves the external synchronization rule undefined."
+    }
+  ],
+  "gaps": [],
+  "questions": [],
+  "generation_issues": []
+}

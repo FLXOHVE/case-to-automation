@@ -20,6 +20,8 @@ python tools/demo.py --output demo-output
 
 **已有上千条测试？** 用 `python case-to-automation.pyz inventory --from-junit prior-reports --output selection.json` 从上次干净的 XML 生成清单草稿。核对遗漏、改名和重复项后，把 `reviewed` 改为 `true`。下次独立执行时用 `--expected-file selection.json` 校验。草稿不能自己证明本次测试覆盖完整。
 
+**只要求跑一条，pytest 也显示一条通过，还能错吗？** [动手试试](examples/pytest_cart/README.md)。要求验证满 50 免运费，却实际跑了 49 元收运费的测试。数量和退出码都对，核对 ID 才能发现错选。
+
 打开 **`demo-output/report.html`**。点 **Trace** 看需求与测试的映射，点 **XML** 或 **Log** 核对原生证据。演示整体成功表示六种判定均符合预期。
 
 ![校验报告展示两个断言错误，以及跳过、零执行、总数矛盾三种进程成功但校验未通过的结果](docs/report.png)

@@ -213,7 +213,7 @@ li b{flex:0 0 24%}small,footer{display:block;color:#4b6269}footer{font-size:14px
  · {counts['failed']} failed · {counts['skipped']} skipped · {counts['error']} errors · {counts['unknown']} unknown</p>
 {notes}<nav>{' · '.join(links)}</nav></header>
 {('<article class="reject"><ul>' + ''.join(unmatched) + '</ul></article>') if unmatched else ''}
-<details class="pass"><summary>Passing entries ({len(accepted)})</summary><ul>{''.join(accepted)}</ul></details>
+<details class="pass"><summary>Expected entries that passed ({len(accepted)})</summary><ul>{''.join(accepted)}</ul></details>
 {('<details><summary>JUnit reports</summary>' + reports + '</details>') if reports else ''}
 <footer>Check assertion coverage separately. Inspect local logs and paths before sharing.</footer></main></html>"""
 

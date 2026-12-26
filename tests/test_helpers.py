@@ -70,7 +70,7 @@ class HelperTests(unittest.TestCase):
         self.assertIn("unexpected · passed", html)
         self.assertNotIn("<script>", html)
         self.assertIn('href="suites/A%20%231.xml"', html)
-        self.assertIn("Passing entries (0)", html)
+        self.assertIn("Expected entries that passed (0)", html)
 
     def test_nested_totals_allow_omission_and_count_skips_once(self):
         xml = ('<testsuites xmlns="urn:xunit" tests="2" skipped="1">'

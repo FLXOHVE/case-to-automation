@@ -6,6 +6,7 @@ __pycache__/
 demo-output/
 packaged-demo/
 /examples/task_list/runs/
+/examples/pytest_cart/proof/
 /evidence/
 dist/
 .pytest_cache/

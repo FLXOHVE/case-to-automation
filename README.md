@@ -24,6 +24,8 @@ The example runs prewritten [unittest cases](examples/task_list/run_tests.py) ag
 
 ## Verify your own tests
 
+**Can a run with exactly one passing test still be wrong?** [Try the real pytest example](examples/pytest_cart/README.md). The requested test checks free shipping at 50. The selected test checks a subtotal of 49. Both the count and exit code look correct. The IDs reveal the mix-up.
+
 For example, for a pytest suite that already runs locally, replace the file, test name and exact JUnit ID with yours.
 
 ```sh

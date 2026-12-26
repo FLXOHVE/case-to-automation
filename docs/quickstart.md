@@ -48,6 +48,8 @@ python path/to/run_handoff.py prepare --handoff handoff.json --review review.jso
 
 ## 4. Use the verifier without a workbench
 
+The [two-command pytest example](../examples/pytest_cart/README.md) shows a selection error that still gives a green native exit and the requested number of tests.
+
 Use [run_and_verify.py](../skills/case-to-automation/scripts/run_and_verify.py). Provide a fresh output directory, one or more source files and either a count plus repeated `--expected-test` values or a reviewed `--expected-file`. A list can contain repeated IDs when that is the intended selection. Never generate the expected list from the same run being judged.
 
 For a large suite, start from a **previous clean run**. Pass a single XML file or a folder of immediate XML files. The following command writes an unapproved selection, preserves duplicates and refuses to overwrite a file.
